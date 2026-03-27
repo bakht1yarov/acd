@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Analog Clock</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --bg-color: #e0e5ec;
+            --clock-bg: #e0e5ec;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --center-dot: #2c3e50;
+            --hour-hand: #2c3e50;
+            --min-hand: #34495e;
+            --sec-hand: #e74c3c;
+            --text-color: #2c3e50;
+        }
+
+        .dark-mode {
+            --bg-color: #292d32;
+            --clock-bg: #292d32;
+            --shadow-light: #3e444b;
+            --shadow-dark: #141619;
+            --center-dot: #fff;
+            --hour-hand: #fff;
+            --min-hand: #bdc3c7;
+            --sec-hand: #ff5252;
+            --text-color: #fff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.5s ease;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            top: 40px;
+            background: var(--clock-bg);
+            color: var(--text-color);
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.5s ease;
+            outline: none;
+        }
+
+        .toggle-btn:active {
+            box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+        }
+
+        .clock-container {
+            width: 350px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--clock-bg);
+            border-radius: 50%;
+            box-shadow: 15px 15px 30px var(--shadow-dark), -15px -15px 30px var(--shadow-light);
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .clock-inner {
+            width: 300px;
+            height: 300px;
+            background: var(--clock-bg);
+            border-radius: 50%;
+            box-shadow: inset 10px 10px 20px var(--shadow-dark), inset -10px -10px 20px var(--shadow-light);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        /* Number markers */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 15px;
+            box-sizing: border-box;
+            color: var(--text-color);
+        }
+
+        .number1 { transform: rotate(30deg); }
+        .number1 span { display: inline-block; transform: rotate(-30deg); }
+        .number2 { transform: rotate(60deg); }
+        .number2 span { display: inline-block; transform: rotate(-60deg); }
+        .number3 { transform: rotate(90deg); }
+        .number3 span { display: inline-block; transform: rotate(-90deg); }
+        .number4 { transform: rotate(120deg); }
+        .number4 span { display: inline-block; transform: rotate(-120deg); }
+        .number5 { transform: rotate(150deg); }
+        .number5 span { display: inline-block; transform: rotate(-150deg); }
+        .number6 { transform: rotate(180deg); }
+        .number6 span { display: inline-block; transform: rotate(-180deg); }
+        .number7 { transform: rotate(210deg); }
+        .number7 span { display: inline-block; transform: rotate(-210deg); }
+        .number8 { transform: rotate(240deg); }
+        .number8 span { display: inline-block; transform: rotate(-240deg); }
+        .number9 { transform: rotate(270deg); }
+        .number9 span { display: inline-block; transform: rotate(-270deg); }
+        .number10 { transform: rotate(300deg); }
+        .number10 span { display: inline-block; transform: rotate(-300deg); }
+        .number11 { transform: rotate(330deg); }
+        .number11 span { display: inline-block; transform: rotate(-330deg); }
+
+        .center-dot {
+            width: 15px;
+            height: 15px;
+            background: var(--center-dot);
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%; /* Anchor to center */
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 5px;
+            z-index: 5;
+        }
+
+        .hour-hand {
+            width: 6px;
+            height: 70px;
+            background: var(--hour-hand);
+            transform: translateX(-50%) rotate(0deg);
+        }
+
+        .min-hand {
+            width: 4px;
+            height: 100px;
+            background: var(--min-hand);
+            transform: translateX(-50%) rotate(0deg);
+        }
+
+        .sec-hand {
+            width: 2px;
+            height: 120px;
+            background: var(--sec-hand);
+            transform: translateX(-50%) rotate(0deg);
+            z-index: 6;
+        }
+
+        .digital-time {
+            margin-top: 50px;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <button class="toggle-btn" id="toggleBtn">Dark Mode</button>
+
+    <div class="clock-container">
+        <div class="clock-inner">
+            <div class="number number1"><span>1</span></div>
+            <div class="number number2"><span>2</span></div>
+            <div class="number number3"><span>3</span></div>
+            <div class="number number4"><span>4</span></div>
+            <div class="number number5"><span>5</span></div>
+            <div class="number number6"><span>6</span></div>
+            <div class="number number7"><span>7</span></div>
+            <div class="number number8"><span>8</span></div>
+            <div class="number number9"><span>9</span></div>
+            <div class="number number10"><span>10</span></div>
+            <div class="number number11"><span>11</span></div>
+            <div class="number number12"><span>12</span></div>
+
+            <div class="hand hour-hand" id="hourHand"></div>
+            <div class="hand min-hand" id="minHand"></div>
+            <div class="hand sec-hand" id="secHand"></div>
+            
+            <div class="center-dot"></div>
+        </div>
+    </div>
+
+    <div class="digital-time" id="digitalTime">00:00:00</div>
+
+    <script>
+        const hourHand = document.getElementById('hourHand');
+        const minHand = document.getElementById('minHand');
+        const secHand = document.getElementById('secHand');
+        const digitalTime = document.getElementById('digitalTime');
+        const toggleBtn = document.getElementById('toggleBtn');
+
+        function setDate() {
+            const now = new Date();
+
+            const seconds = now.getSeconds();
+            const secDegrees = ((seconds / 60) * 360);
+            
+            const mins = now.getMinutes();
+            const minsDegrees = ((mins / 60) * 360) + ((seconds / 60) * 6);
+            
+            const hours = now.getHours();
+            const hoursDegrees = ((hours / 12) * 360) + ((mins / 60) * 30);
+
+            // Removing transition glitch at 0
+            if (seconds === 0) {
+                secHand.style.transition = 'none';
+            } else {
+                secHand.style.transition = 'transform 0.1s cubic-bezier(0.4, 2.08, 0.55, 0.44)';
+            }
+
+            secHand.style.transform = `translateX(-50%) rotate(${secDegrees}deg)`;
+            minHand.style.transform = `translateX(-50%) rotate(${minsDegrees}deg)`;
+            hourHand.style.transform = `translateX(-50%) rotate(${hoursDegrees}deg)`;
+
+            // Digital format
+            let h = hours < 10 ? '0' + hours : hours;
+            let m = mins < 10 ? '0' + mins : mins;
+            let s = seconds < 10 ? '0' + seconds : seconds;
+            digitalTime.innerText = `${h}:${m}:${s}`;
+        }
+
+        setInterval(setDate, 1000);
+        setDate();
+
+        // Dark Mode Toggle
+        toggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if(document.body.classList.contains('dark-mode')) {
+                toggleBtn.innerText = 'Light Mode';
+            } else {
+                toggleBtn.innerText = 'Dark Mode';
+            }
+        });
+
+    </script>
+</body>
+</html>
